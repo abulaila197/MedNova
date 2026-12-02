@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Congrats } from '@/components/Congrats';
 import { GAMES } from '@/data/games';
 import { useSession } from '@/games/shell/session';
+import { useTurn } from '@/state/popups';
 import { supabase } from '@/lib/supabase';
 import { refreshWallet } from '@/lib/sync';
 import { tr } from '@/i18n';
@@ -14,7 +15,7 @@ const boardName = (b: string) => (b === 'all' ? tr('All games') : (GAMES.find((g
 
 /**
  * Monthly leaderboard prizes (#73): once a session after sign-in, asks the server to pay any prize from a month that
- * ended, and shows what arrived.
+ * ended, and shows what arrived, in its turn after the intro and the daily gift (Yazan 2026-12-02).
  */
 export function LeaderPrizeHost() {
   const userId = useSession((x) => x.userId);
@@ -32,7 +33,8 @@ export function LeaderPrizeHost() {
       live = false;
     };
   }, [userId]);
-  if (!paid.length) return null;
+  const turn = useTurn('prize', paid.length > 0);
+  if (!paid.length || !turn) return null;
   const month = MONTHS[Number(paid[0].month.slice(5, 7)) - 1] ?? '';
   const line = paid.map((x) => tr('{n} in {n2}', { n: place(x.rank), n2: boardName(x.board) })).join(', ');
   return (

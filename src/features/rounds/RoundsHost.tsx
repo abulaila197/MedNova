@@ -18,6 +18,7 @@ import { CHESTS } from '@/features/chests/data';
 import { Beat } from './Ribbon';
 import { CHEST_NAME, claimRounds, CYCLE_WEEKS, loadRounds, readyOf, useRoundsStore, weekName } from './useRounds';
 import { useLock } from '@/lib/useLock';
+import { useTurn } from '@/state/popups';
 import { tr } from '@/i18n';
 
 const kv = defaultKV();
@@ -50,12 +51,13 @@ export function RoundsHost() {
     setFailed(false);
     if (key) void kv.set(SHOWN, key);
   };
-  const prize = won ? <Congrats open tokens={won} title={tr('Every week stamped')} line={tr('A stamp from all {n} Grand Rounds weeks. Your tokens are in your wallet, and a new count starts now.', { n: CYCLE_WEEKS })} onClose={() => setWon(0)} /> : null;
+  const turn = useTurn('rounds', (open && !!r && !!ready) || won > 0);
+  const prize = won && turn ? <Congrats open tokens={won} title={tr('Every week stamped')} line={tr('A stamp from all {n} Grand Rounds weeks. Your tokens are in your wallet, and a new count starts now.', { n: CYCLE_WEEKS })} onClose={() => setWon(0)} /> : null;
   if (!r || !ready) return prize;
   return (
     <>
       {prize}
-      <Sheet open={open} onClose={close}>
+      <Sheet open={open && turn} onClose={close}>
         <View style={s.wrap}>
           <Text style={[s.k, { color: t.kick }]}>{tr('GRAND ROUNDS · MISSION {tier} DONE', { tier: ready.tier })}</Text>
           <Text style={[s.h, { color: t.fg }]}>

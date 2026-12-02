@@ -6,11 +6,10 @@ import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
 import { Text } from '@/components/AppText';
 import { useLoading } from '@/features/loading/store';
-import { useWelcome } from '@/features/welcome/WelcomeHost';
 import { defaultKV } from '@/games/engine/storage';
 import { useSession } from '@/games/shell/session';
 import { useBack } from '@/lib/useBack';
-import { usePopups } from '@/state/popups';
+import { useTurn } from '@/state/popups';
 import { useTheme } from '@/state/app';
 import { u } from '@/theme/scale';
 import { F } from '@/theme/tokens';
@@ -36,8 +35,6 @@ export function CardHost() {
   const t = useTheme();
   const path = usePathname();
   const uid = useSession((s) => s.userId);
-  const welcomed = useWelcome((s) => s.state === 'done');
-  const blocked = usePopups((s) => s.daily || s.help);
   const loading = useLoading((s) => !!s.run || s.busy);
   const found = useHunt((s) => s.status?.found);
   const [held, setHeld] = useState<{ uid: string | null; keys: string[] }>({ uid: null, keys: [] });
@@ -70,7 +67,7 @@ export function CardHost() {
 
   const key = queue[0];
   const card = DECK.find((c) => c.key === key);
-  const show = !!card && !!uid && welcomed && !blocked && !loading && !quiet(path);
+  const show = useTurn('card', !!card && !!uid && !loading && !quiet(path));
   const done = async () => {
     if (!uid || !key) return;
     const seen = (await kv.get<string[]>(seenKey(uid)).catch(() => null)) ?? [];

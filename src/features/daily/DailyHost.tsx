@@ -13,7 +13,7 @@ import { copyOf, keepCopy } from '@/lib/copies';
 import { supabase } from '@/lib/supabase';
 import { refreshWallet } from '@/lib/sync';
 import { useBack } from '@/lib/useBack';
-import { usePopups } from '@/state/popups';
+import { settleDaily, usePopups } from '@/state/popups';
 import { useStart } from '@/state/start';
 
 import { useWelcome } from '../welcome/WelcomeHost';
@@ -72,7 +72,7 @@ export function DailyHost() {
     checked.current = key;
     void (async () => {
       if (!userId) {
-        if ((await kv.get<string>(GUEST_SEEN).catch(() => null)) === today) return;
+        if ((await kv.get<string>(GUEST_SEEN).catch(() => null)) === today) return settleDaily(null);
         await kv.set(GUEST_SEEN, today).catch(() => {});
         setOpen({ day: 1, collected: false });
         return;
@@ -83,7 +83,7 @@ export function DailyHost() {
         const copy = await copyOf<Status>('daily', userId);
         if (!copy || copy.v.last_date === today) {
           if (checked.current === key) checked.current = null; // try again on the next visit
-          return;
+          return settleDaily(userId); // nothing to show now: the pop-ups after it go ahead
         }
         useDaily.setState({ ready: true });
         setOpen({ day: copy.v.next_day, collected: false });
@@ -92,7 +92,7 @@ export function DailyHost() {
       const st = data as Status;
       void keepCopy('daily', userId, st);
       useDaily.setState({ ready: st.last_date !== today });
-      if (st.last_date === today) return;
+      if (st.last_date === today) return settleDaily(userId);
       setOpen({ day: st.next_day, collected: false });
     })();
   }, [known, intro, welcomed, path, userId, wake]);
@@ -135,8 +135,16 @@ export function DailyHost() {
     })();
   }, [ask, userId]);
 
-  // The found-card pop-up waits while this one is up.
-  useEffect(() => usePopups.setState({ daily: !!open }), [open]);
+  // The pop-ups after it wait while this one is up, and go ahead once it closes.
+  const shown = useRef(false);
+  useEffect(() => {
+    usePopups.setState({ daily: !!open });
+    if (open) shown.current = true;
+    else if (shown.current) {
+      shown.current = false;
+      settleDaily(userId);
+    }
+  }, [open, userId]);
 
   // Android back closes the pop-up (PB3).
   useBack(!!open, () => setOpen(null));

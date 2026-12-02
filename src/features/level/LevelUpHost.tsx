@@ -12,6 +12,7 @@ import { FIFTH_LEVEL_PRIZE, TOKENS_PER_LEVEL } from '@/games/engine/levels';
 import { useSession } from '@/games/shell/session';
 import { useAccount } from '@/state/account';
 import { useTheme } from '@/state/app';
+import { useTurn } from '@/state/popups';
 import { useBalanceStore } from '@/state/balance';
 import { u } from '@/theme/scale';
 import { F } from '@/theme/tokens';
@@ -50,7 +51,8 @@ export function LevelUpHost() {
     });
   }, [userId, level]);
 
-  if (from == null || playing || !userId) return null;
+  const turn = useTurn('level', from != null && !playing && !!userId);
+  if (!turn || from == null || !userId) return null;
   const close = () => {
     setFrom(null);
     void engine.kv.get<Record<string, number>>(SEEN).then((m) => engine.kv.set(SEEN, { ...m, [userId]: level }));
