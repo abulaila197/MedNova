@@ -36,6 +36,9 @@ case "${1:-}" in
     npx eas-cli@latest update --channel test --message "${2:?message}" --platform "$plat" --skip-bundler --input-dir dist \
       --environment production --non-interactive
     ;;
-  production) npx eas-cli@latest update:republish --group "${2:?group id}" --destination-channel production --non-interactive ;;
+  # eas-cli now needs a message for a republish without questions (2026-12-02): it keeps the tested update's own.
+  production)
+    msg=$(npx eas-cli@latest update:view "${2:?group id}" --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log((Array.isArray(j)?j[0]:j).message||"Tested update")})')
+    npx eas-cli@latest update:republish --group "$2" --destination-channel production --message "$msg" --non-interactive ;;
   *) echo "usage: $0 test \"message\" | production <groupId>"; exit 1 ;;
 esac
