@@ -12,7 +12,8 @@ import { create } from 'zustand';
 import { Text, TextInput } from '@/components/AppText';
 import { Sheet } from '@/components/Sheet';
 import { ADS_LIVE, waitForReward } from '@/features/sparks/sparks';
-import { showRewarded } from '@/lib/ads';
+import { lastAdError, showRewarded } from '@/lib/ads';
+import { useAccount } from '@/state/account';
 import { OfflineLine } from '@/components/OfflineLine';
 import { copyOf, keepCopy } from '@/lib/copies';
 import { Kicker } from '@/features/info/ui';
@@ -232,7 +233,9 @@ export function FreeTokens({ t }: { t: Theme }) {
         await settle();
       }
     } catch (e) {
-      setAdNote(String((e as Error)?.message) === 'no_ad' ? tr('No ad is available right now. Try again in a minute.') : tr('Couldn’t reach the server. Check your connection.'));
+      const why = String((e as Error)?.message) === 'no_ad' ? tr('No ad is available right now. Try again in a minute.') : tr('Couldn’t reach the server. Check your connection.');
+      // Admins also see LevelPlay's own error (Yazan 2026-12-08).
+      setAdNote(useAccount.getState().isAdmin && lastAdError() ? `${why}\n[${lastAdError()}]` : why);
     }
     setBusy(null);
   };

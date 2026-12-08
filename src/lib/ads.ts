@@ -9,6 +9,9 @@ export type AdResult = { earned: boolean; nonce: string };
 /** True where real ads can show (phones only). */
 export const ADS_ON = false;
 
+/** The last ad error (phones only). */
+export const lastAdError = () => '';
+
 /** Consent first (EU message, then Apple's tracking question), then the ads SDK. Safe to call more than once. */
 export async function startAds(): Promise<void> {}
 

@@ -13,6 +13,8 @@ import type { Theme } from '@/theme/tokens';
 import { F } from '@/theme/tokens';
 
 import { useBack } from '@/lib/useBack';
+import { lastAdError } from '@/lib/ads';
+import { useAccount } from '@/state/account';
 import { SUBSCRIPTION } from '@/features/store/catalog';
 import { usePrice } from '@/features/store/billing';
 import { Bolt, SPARK } from './Bolt';
@@ -41,7 +43,9 @@ export function RechargeSheet() {
   const why = useRecharge((s) => s.why);
   // A refusal pops up with an (x) instead of a line in the sheet (Yazan 2026-11-16).
   useEffect(() => {
-    if (why && why !== 'tokens') notice({ line: WHY[why] ?? tr('Something went wrong. Try again.') });
+    // Admins also see LevelPlay's own error under "No ad" (Yazan 2026-12-08).
+    const extra = why === 'no_ad' && useAccount.getState().isAdmin && lastAdError() ? `\n[${lastAdError()}]` : '';
+    if (why && why !== 'tokens') notice({ line: (WHY[why] ?? tr('Something went wrong. Try again.')) + extra });
   }, [why]);
   const bar = useSparks();
   const [tokens, setTokens] = useState<number | null>(null);

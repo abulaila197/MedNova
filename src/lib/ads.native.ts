@@ -21,6 +21,13 @@ const UNIT = Platform.OS === 'ios' ? 'q3csu104syrj0c5a' : 'dhrfegdfxrc97bxp';
 const SERVER_PARAMS = 'LevelPlay_Rewarded_Server_Params';
 
 let started: Promise<void> | null = null;
+/** LevelPlay's last error, shown to admins under "No ad" so a failure can be read on the phone (Yazan 2026-12-08). */
+let lastError = '';
+export const lastAdError = () => lastError;
+const fail = (step: string, e?: unknown) => {
+  const x = e as { errorCode?: number; errorMessage?: string; message?: string } | undefined;
+  lastError = `${step}${x?.errorCode != null ? ` ${x.errorCode}` : ''}: ${x?.errorMessage ?? x?.message ?? String(e ?? '')}`.slice(0, 200);
+};
 let ready: Promise<boolean> | null = null;
 
 /** Letters and digits only, so it survives any id rules on LevelPlay's side. */
@@ -67,11 +74,13 @@ function initOnce(userId: string): Promise<boolean> {
   ready ??= new Promise<boolean>((resolve) => {
     void LevelPlay.init(LevelPlayInitRequest.builder(APP_KEY).withUserId(userId).build(), {
       onInitSuccess: () => resolve(true),
-      onInitFailed: () => {
+      onInitFailed: (e) => {
+        fail('init', e);
         ready = null; // try again next time
         resolve(false);
       },
-    }).catch(() => {
+    }).catch((e) => {
+      fail('init call', e);
       ready = null;
       resolve(false);
     });
@@ -87,7 +96,13 @@ export async function showRewarded(kind: AdKind, userId: string): Promise<AdResu
   const nonce = nonceOf();
   // Who gets paid, for which ad: read by levelplay-ssv from custom_uid / custom_kind / custom_nonce.
   await LevelPlay.setDynamicUserId(userId).catch(() => {});
-  await LevelPlay.setMetaData(SERVER_PARAMS, [`uid=${userId}`, `kind=${kind}`, `nonce=${nonce}`]);
+  lastError = '';
+  try {
+    await LevelPlay.setMetaData(SERVER_PARAMS, [`uid=${userId}`, `kind=${kind}`, `nonce=${nonce}`]);
+  } catch (e) {
+    fail('server params', e);
+    throw new Error('no_ad');
+  }
   const ad = new LevelPlayRewardedAd(UNIT);
   return new Promise<AdResult>((resolve, reject) => {
     let earned = false;
@@ -102,26 +117,26 @@ export async function showRewarded(kind: AdKind, userId: string): Promise<AdResu
     };
     // An ad that doesn't load within 15 s counts as none.
     const timer = setTimeout(() => {
-      if (!shown) done(() => reject(new Error('no_ad')));
+      if (!shown) done(() => (fail('load timeout 15 s'), reject(new Error('no_ad'))));
     }, 15000);
     ad.setListener({
       onAdLoaded: () => {
         if (over) return;
         shown = true;
         clearTimeout(timer);
-        ad.showAd().catch(() => done(() => reject(new Error('no_ad'))));
+        ad.showAd().catch((e) => done(() => (fail('show call', e), reject(new Error('no_ad')))));
       },
-      onAdLoadFailed: () => done(() => reject(new Error('no_ad'))),
+      onAdLoadFailed: (e) => done(() => (fail('load', e), reject(new Error('no_ad')))),
       onAdInfoChanged: () => {},
       onAdDisplayed: () => {},
-      onAdDisplayFailed: () => done(() => reject(new Error('no_ad'))),
+      onAdDisplayFailed: (e) => done(() => (fail('display', e), reject(new Error('no_ad')))),
       onAdClicked: () => {},
       onAdRewarded: () => {
         earned = true;
       },
       onAdClosed: () => done(() => resolve({ earned, nonce })),
     });
-    ad.loadAd().catch(() => done(() => reject(new Error('no_ad'))));
+    ad.loadAd().catch((e) => done(() => (fail('load call', e), reject(new Error('no_ad')))));
   });
 }
 
