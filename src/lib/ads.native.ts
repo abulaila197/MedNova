@@ -15,7 +15,7 @@ export const ADS_ON = true;
 
 // LevelPlay (Yazan's Unity account, 2026-12-08): one app per platform, one Rewarded ad unit each. Which ad it was
 // (Sparks or Shop) travels to the server as a custom parameter, so both share the unit.
-const APP_KEY = Platform.OS === 'ios' ? '2a5894d7d' : '2a5898705';
+const APP_KEY = Platform.OS === 'ios' ? '2a5898705' : '2a5894d7d';
 const UNIT = Platform.OS === 'ios' ? 'q3csu104syrj0c5a' : 'dhrfegdfxrc97bxp';
 /** The custom server parameters key LevelPlay sends back to the callback as custom_<name> (SDK 8.11+). */
 const SERVER_PARAMS = 'LevelPlay_Rewarded_Server_Params';
