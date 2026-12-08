@@ -1,1 +1,3 @@
 google.com, pub-3390074715930067, DIRECT, f08c47fec0942fa0
+# Unity LevelPlay (ironSource Ads), 2026-12-08
+ironsrc.com, 708915, DIRECT
