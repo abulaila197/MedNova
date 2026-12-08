@@ -5,6 +5,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 
 import { Menu } from '@/components/Menu';
 import { ReportSheet } from '@/components/ReportSheet';
+import { AdConsentHost } from '@/features/ads/AdConsentHost';
 import { LoadingHost } from '@/features/loading/LoadingHost';
 import { useLoading } from '@/features/loading/store';
 import { pageCard } from '@/features/loading/snapshot';
@@ -110,6 +111,7 @@ export default function AppLayout() {
       <HelpHost />
       <DailyHost />
       <RechargeSheet />
+      <AdConsentHost />
       <StyleHost />
       <RoundsHost />
       <LevelUpHost />

@@ -210,9 +210,9 @@ export const PRIVACY: Section[] = [
     k: 'Ads',
     plain: 'Ads are *your choice:* you watch one only to earn a reward.',
     legal: [
-      { p: 'MedNova shows rewarded ads only when you tap "Watch an ad" (for Sparks or a token). Ads are served by Google AdMob. To show and measure ads, and to stop fraud, Google may collect your device\'s advertising ID, your rough location from your internet address, and how you interact with the ad. We send Google your account id with each rewarded ad only so Google can tell our server you earned the reward.' },
+      { p: 'MedNova shows rewarded ads only when you tap "Watch an ad" (for Sparks or a token). Ads are served through Unity LevelPlay (Unity Technologies) and the ad networks it works with. To show and measure ads, and to stop fraud, they may collect your device\'s advertising ID, your rough location from your internet address, basic device details and how you interact with the ad. We send LevelPlay your account id with each rewarded ad only so it can tell our server you earned the reward.' },
       { b: 'Your choice.', p: 'In the EU, the UK and some US states, the app asks for your consent before any personalised ads, and you can change your answer at any time in Settings > Privacy choices. On iPhone, the app asks whether it may track you across apps; you can change this in iPhone Settings > Privacy > Tracking. If you say no, you may still see ads that are not personalised. You can also reset or delete your advertising ID in your phone\'s settings.' },
-      { p: 'Google\'s use of this data is described in Google\'s Privacy Policy (policies.google.com/privacy) and at policies.google.com/technologies/partner-sites.' },
+      { p: 'Unity\'s use of this data is described in Unity\'s Privacy Policy (unity.com/legal/privacy-policy).' },
     ],
   },
   {
@@ -245,7 +245,7 @@ export const PRIVACY: Section[] = [
     plain: 'Our servers are *in the EU,* in Frankfurt.',
     legal: [
       { p: 'Account and game data is stored with Supabase, which acts as our processor and hosts it on servers in Frankfurt, Germany (EU). Supabase handles it only on our instructions. If you use MedNova from outside the EU, your data travels to these servers.' },
-      { p: 'Other services that handle some data for us, each only for the job described above: Google (AdMob ads, Firebase crash reports, stats and notifications), Expo (delivering notifications), Apple and Google (purchases and notifications) and RevenueCat (purchase records). Some of them process data outside the EU, under their own safeguards such as the EU Standard Contractual Clauses.' },
+      { p: 'Other services that handle some data for us, each only for the job described above: Google (Firebase crash reports, stats and notifications), Unity (LevelPlay ads), Expo (delivering notifications), Apple and Google (purchases and notifications) and RevenueCat (purchase records). Some of them process data outside the EU, under their own safeguards such as the EU Standard Contractual Clauses.' },
       { p: 'MedNova does not sell your data, and never shares your answers, scores or messages with advertisers.' },
     ],
   },
@@ -369,7 +369,7 @@ export const TERMS: Section[] = [
       { b: 'Sovereign package.', p: 'We accept a refund request sent to us only if its 500 tokens have not been spent. If the package is refunded, Sovereign and its frame are removed from your account and you go back to Bolt and the normal frame.' },
       { b: 'MedNova Unlimited.', p: 'You can cancel any time in your Google Play or App Store subscriptions. You keep Unlimited until the paid month ends, and there is no refund for a month that has already started. If a store refunds a month, Unlimited ends straight away; if it was your first month, the 500 welcome tokens are taken off your balance too.' },
       { b: 'Your rights.', p: 'Nothing in these refund rules limits the rights the law gives you where you live.' },
-      { p: 'Rewarded ads appear only when you tap "Watch an ad". A reward is paid once Google confirms the ad was watched to the end, up to the daily limits shown in the app.' },
+      { p: 'Rewarded ads appear only when you tap "Watch an ad". A reward is paid once our ad partner confirms the ad was watched to the end, up to the daily limits shown in the app.' },
     ],
   },
   {

@@ -215,7 +215,7 @@ export function FreeTokens({ t }: { t: Theme }) {
     if (w.key === 'ambassador' && st?.ambassador === 'pending') return;
     useFree.setState({ sheet: w.key as OpenSheet });
   };
-  // The rewarded ad first; Google tells our server it was watched to the end and the server pays the token.
+  // The rewarded ad first; LevelPlay tells our server it was watched to the end and the server pays the token.
   const setAdNote = noticeLine; // a pop-up with (x), not a line that can sit out of sight (Yazan 2026-11-16)
   const watchAd = async () => {
     const uid = useSession.getState().userId;

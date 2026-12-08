@@ -127,7 +127,7 @@ const once = (job: (uid: string) => Promise<View>) => async () => {
     await syncSparks(uid); // offline spends first, so the server's bar is the real one
     const v = await job(uid);
     if (v.value != null) await take(uid, v, []); // a skipped or missing ad brings no bar back
-    // Google's call reached us late: read the bar again a little later so the 25 Sparks show up.
+    // LevelPlay's call reached us late: read the bar again a little later so the 25 Sparks show up.
     if (v.why === 'slow') setTimeout(() => void syncSparks(uid).then(settled).catch(() => {}), 15000);
     useRecharge.setState({ busy: false, why: v.ok === false ? (v.why ?? 'error') : null });
     if (v.ok !== false) await settled();
@@ -136,7 +136,7 @@ const once = (job: (uid: string) => Promise<View>) => async () => {
   }
 };
 
-/** 'Watch an ad': +25 Sparks, 5 a day. Google tells our server the ad was watched; the server pays, then we read it. */
+/** 'Watch an ad': +25 Sparks, 5 a day. LevelPlay tells our server the ad was watched; the server pays, then we read it. */
 export const rechargeWithAd = once(async (uid) => {
   if (!isOnline()) return { ok: false, why: 'offline' } as View;
   let ad;
@@ -149,7 +149,7 @@ export const rechargeWithAd = once(async (uid) => {
   return waitForReward(ad.nonce);
 });
 
-/** Asks the server (every 1.5 s, up to 20 s) whether Google's reward for this ad has arrived. */
+/** Asks the server (every 1.5 s, up to 20 s) whether LevelPlay's reward for this ad has arrived. */
 export async function waitForReward(nonce: string): Promise<View> {
   for (let i = 0; i < 14; i++) {
     const { data, error } = await supabase.rpc('ad_reward_check', { nonce });

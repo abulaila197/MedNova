@@ -1,98 +1,137 @@
-// Rewarded ads on phones (Group 2, Yazan 2026-11-07). The web stand-in is ads.ts; keep the exports the same.
-// Rewards are paid by the server only: Google calls our admob-ssv function when an ad is watched to the end, and the
-// phone then asks the server whether its reward (by nonce) arrived. A phone can't pay itself by calling an RPC.
+// Rewarded ads on phones through Unity LevelPlay (Yazan 2026-12-08; AdMob before). The web stand-in is ads.ts; keep
+// the exports the same.
+// Rewards are paid by the server only: LevelPlay calls our levelplay-ssv function (a signed server-to-server
+// callback) when an ad is watched to the end, and the phone then asks the server whether its reward (by nonce)
+// arrived. A phone can't pay itself by calling an RPC.
 import { Platform } from 'react-native';
-import mobileAds, { AdEventType, AdsConsent, AdsConsentPrivacyOptionsRequirementStatus, RewardedAd, RewardedAdEventType, TestIds } from 'react-native-google-mobile-ads';
+import { ATTrackingManager, ATTStatus, LevelPlay, LevelPlayInitRequest, LevelPlayPrivacySettings, LevelPlayRewardedAd } from 'unity-levelplay-mediation';
 
-import { newId } from '@/games/engine/ids';
+import { askConsent, consentRegion, savedConsent } from './adConsent';
 
 export type AdKind = 'sparks' | 'store';
 export type AdResult = { earned: boolean; nonce: string };
 
 export const ADS_ON = true;
 
-// AdMob units (Yazan's AdMob account pub-3390074715930067, 2026-11-06). "Sparks reward" = Recharge, "Shop reward" = shop.
-const UNITS: Record<'android' | 'ios', Record<AdKind, string>> = {
-  android: { sparks: 'ca-app-pub-3390074715930067/3326178438', store: 'ca-app-pub-3390074715930067/1713713868' },
-  ios: { sparks: 'ca-app-pub-3390074715930067/2341408980', store: 'ca-app-pub-3390074715930067/5461387188' },
-};
-const unit = (kind: AdKind) => (__DEV__ ? TestIds.REWARDED : UNITS[Platform.OS === 'ios' ? 'ios' : 'android'][kind]);
+// LevelPlay (Yazan's Unity account, 2026-12-08): one app per platform, one Rewarded ad unit each. Which ad it was
+// (Sparks or Shop) travels to the server as a custom parameter, so both share the unit.
+const APP_KEY = Platform.OS === 'ios' ? '2a5894d7d' : '2a5898705';
+const UNIT = Platform.OS === 'ios' ? 'q3csu104syrj0c5a' : 'dhrfegdfxrc97bxp';
+/** The custom server parameters key LevelPlay sends back to the callback as custom_<name> (SDK 8.11+). */
+const SERVER_PARAMS = 'LevelPlay_Rewarded_Server_Params';
 
 let started: Promise<void> | null = null;
-let canAsk = false;
+let ready: Promise<boolean> | null = null;
 
-/** Consent first (EU message, then Apple's tracking question through the same form), then the ads SDK. */
+/** Letters and digits only, so it survives any id rules on LevelPlay's side. */
+const nonceOf = () => `ad${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+
+/** Passes the player's answer to LevelPlay. Outside the GDPR / US areas no choice is needed. */
+async function applyConsent() {
+  const region = consentRegion();
+  if (!region) return;
+  const c = (await savedConsent()) ?? 'no';
+  if (region === 'gdpr') await LevelPlayPrivacySettings.setGDPRConsent(c === 'yes').catch(() => {});
+  else await LevelPlayPrivacySettings.setCCPA(c !== 'yes').catch(() => {}); // CCPA true = "do not sell"
+}
+
+/** At app start: passes a saved answer on to LevelPlay. Nothing is asked here; questions wait for the first ad. */
 export function startAds(): Promise<void> {
   started ??= (async () => {
-    try {
-      // Shows the EU / US-state message only where the law needs it; on iPhone the IDFA explainer then Apple's prompt.
-      const info = await AdsConsent.gatherConsent();
-      canAsk = info.canRequestAds;
-    } catch {
-      // No connection or no form: Google still lets us ask for (non-personalised) ads where consent isn't needed.
-      try {
-        canAsk = (await AdsConsent.getConsentInfo()).canRequestAds;
-      } catch {
-        canAsk = false;
-      }
-    }
-    if (canAsk) await mobileAds().initialize().catch(() => {});
+    await LevelPlayPrivacySettings.setCOPPA(false).catch(() => {}); // 16+ app, not for children
+    await applyConsent().catch(() => {});
   })();
   return started;
 }
 
-/** Loads and shows one rewarded ad. Rejects with 'no_ad' when none could load (or consent was refused). */
+/**
+ * Before the first ad (the player tapped Watch): our choice sheet where the law needs it, then Apple's tracking
+ * question. Asking then, not at launch, keeps the intro, welcome and daily gift order clean (Yazan 2026-12-02).
+ */
+async function askOnce() {
+  try {
+    if (consentRegion() && !(await savedConsent())) await askConsent();
+    // Apple's question only when the player didn't already say no to personalised ads.
+    if (Platform.OS === 'ios' && (await savedConsent()) !== 'no') {
+      const st = await ATTrackingManager.getTrackingAuthorizationStatus();
+      if (st === ATTStatus.NotDetermined) await ATTrackingManager.requestTrackingAuthorization();
+    }
+  } catch {
+    // A failed question never stops the ad: it just goes without personalisation.
+  }
+  await applyConsent().catch(() => {});
+}
+
+/** Starts the LevelPlay SDK once (after consent). False when it couldn't. */
+function initOnce(userId: string): Promise<boolean> {
+  ready ??= new Promise<boolean>((resolve) => {
+    void LevelPlay.init(LevelPlayInitRequest.builder(APP_KEY).withUserId(userId).build(), {
+      onInitSuccess: () => resolve(true),
+      onInitFailed: () => {
+        ready = null; // try again next time
+        resolve(false);
+      },
+    }).catch(() => {
+      ready = null;
+      resolve(false);
+    });
+  });
+  return ready;
+}
+
+/** Loads and shows one rewarded ad. Rejects with 'no_ad' when none could load. */
 export async function showRewarded(kind: AdKind, userId: string): Promise<AdResult> {
   await startAds();
-  if (!canAsk) {
-    // The player may have answered the consent form since: look again before giving up.
-    canAsk = (await AdsConsent.getConsentInfo().catch(() => ({ canRequestAds: false }))).canRequestAds;
-    if (!canAsk) throw new Error('no_ad');
-    await mobileAds().initialize().catch(() => {});
-  }
-  const nonce = newId('ad');
-  const ad = RewardedAd.createForAdRequest(unit(kind), {
-    serverSideVerificationOptions: { userId, customData: `${kind}:${nonce}` },
-  });
+  await askOnce();
+  if (!(await initOnce(userId))) throw new Error('no_ad');
+  const nonce = nonceOf();
+  // Who gets paid, for which ad: read by levelplay-ssv from custom_uid / custom_kind / custom_nonce.
+  await LevelPlay.setDynamicUserId(userId).catch(() => {});
+  await LevelPlay.setMetaData(SERVER_PARAMS, [`uid=${userId}`, `kind=${kind}`, `nonce=${nonce}`]);
+  const ad = new LevelPlayRewardedAd(UNIT);
   return new Promise<AdResult>((resolve, reject) => {
     let earned = false;
     let shown = false;
-    const offs: (() => void)[] = [];
+    let over = false;
     const done = (fn: () => void) => {
+      if (over) return;
+      over = true;
       clearTimeout(timer);
-      offs.forEach((o) => o());
+      void ad.remove().catch(() => {});
       fn();
     };
     // An ad that doesn't load within 15 s counts as none.
     const timer = setTimeout(() => {
       if (!shown) done(() => reject(new Error('no_ad')));
     }, 15000);
-    offs.push(
-      ad.addAdEventListener(RewardedAdEventType.LOADED, () => {
+    ad.setListener({
+      onAdLoaded: () => {
+        if (over) return;
         shown = true;
         clearTimeout(timer);
-        ad.show().catch(() => done(() => reject(new Error('no_ad'))));
-      }),
-      ad.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => {
+        ad.showAd().catch(() => done(() => reject(new Error('no_ad'))));
+      },
+      onAdLoadFailed: () => done(() => reject(new Error('no_ad'))),
+      onAdInfoChanged: () => {},
+      onAdDisplayed: () => {},
+      onAdDisplayFailed: () => done(() => reject(new Error('no_ad'))),
+      onAdClicked: () => {},
+      onAdRewarded: () => {
         earned = true;
-      }),
-      ad.addAdEventListener(AdEventType.CLOSED, () => done(() => resolve({ earned, nonce }))),
-      ad.addAdEventListener(AdEventType.ERROR, () => done(() => (shown ? resolve({ earned, nonce }) : reject(new Error('no_ad'))))),
-    );
-    ad.load();
+      },
+      onAdClosed: () => done(() => resolve({ earned, nonce })),
+    });
+    ad.loadAd().catch(() => done(() => reject(new Error('no_ad'))));
   });
 }
 
+/** Whether this player must be offered 'Privacy choices' (EU/EEA, UK, Switzerland, US). */
 export async function privacyChoicesNeeded(): Promise<boolean> {
-  try {
-    const info = await AdsConsent.getConsentInfo();
-    return info.privacyOptionsRequirementStatus === AdsConsentPrivacyOptionsRequirementStatus.REQUIRED;
-  } catch {
-    return false;
-  }
+  return consentRegion() !== null;
 }
 
+/** Opens the ad choice again so the player can change it. */
 export async function openPrivacyChoices(): Promise<void> {
-  await startAds();
-  await AdsConsent.showPrivacyOptionsForm().catch(() => {});
+  await askConsent();
+  await applyConsent();
 }

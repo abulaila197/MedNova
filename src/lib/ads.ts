@@ -3,7 +3,7 @@
 
 /** What an ad pays: 'sparks' = +25 Sparks (Recharge, 5 a day), 'store' = 1 token (Nova Store, 10 a day). */
 export type AdKind = 'sparks' | 'store';
-/** earned: watched to the end. nonce: the id the server's reward row carries (it arrives from Google, not the phone). */
+/** earned: watched to the end. nonce: the id the server's reward row carries (it arrives from LevelPlay's server call, not the phone). */
 export type AdResult = { earned: boolean; nonce: string };
 
 /** True where real ads can show (phones only). */
@@ -22,5 +22,5 @@ export async function privacyChoicesNeeded(): Promise<boolean> {
   return false;
 }
 
-/** Opens Google's privacy choices form so the player can change their ad consent. */
+/** Opens the ad choice again so the player can change it. */
 export async function openPrivacyChoices(): Promise<void> {}
