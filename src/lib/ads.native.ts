@@ -69,6 +69,9 @@ async function askOnce() {
   await applyConsent().catch(() => {});
 }
 
+/** Whether LevelPlay was started with its test screen allowed (admin "Ad test", Yazan 2026-12-14). */
+let suiteOn = false;
+
 /** Starts the LevelPlay SDK once (after consent). False when it couldn't. */
 function initOnce(userId: string): Promise<boolean> {
   ready ??= new Promise<boolean>((resolve) => {
@@ -138,6 +141,27 @@ export async function showRewarded(kind: AdKind, userId: string): Promise<AdResu
     });
     ad.loadAd().catch((e) => done(() => (fail('load call', e), reject(new Error('no_ad')))));
   });
+}
+
+/**
+ * Admin only (Yazan 2026-12-14, ads gave 509 no fill): opens LevelPlay's own test screen, which lists each ad
+ * network's state on this phone and loads a test ad from each. LevelPlay allows it only when switched on before the
+ * SDK starts, so after an ad was tried in this run the app must be reopened first. Returns a note, or '' when shown.
+ */
+export async function openAdTestSuite(userId: string): Promise<string> {
+  if (ready && !suiteOn) return 'Close the app fully, reopen it, and tap Ad test before trying any ad.';
+  try {
+    if (!ready) {
+      await LevelPlay.setMetaData('is_test_suite', ['enable']);
+      suiteOn = true;
+    }
+    await startAds();
+    if (!(await initOnce(userId))) return `Could not start ads (${lastError})`;
+    await LevelPlay.launchTestSuite();
+    return '';
+  } catch (e) {
+    return `Ad test failed: ${(e as { message?: string })?.message ?? String(e)}`;
+  }
 }
 
 /** Whether this player must be offered 'Privacy choices' (EU/EEA, UK, Switzerland, US). */

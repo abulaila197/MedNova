@@ -20,6 +20,11 @@ export async function showRewarded(_kind: AdKind, _userId: string): Promise<AdRe
   throw new Error('no_ad');
 }
 
+/** Admin only: LevelPlay's test screen (phones only). */
+export async function openAdTestSuite(_userId: string): Promise<string> {
+  return 'Ad test works on phones only.';
+}
+
 /** Whether this player must be offered the 'Privacy choices' form (EU and some US states). */
 export async function privacyChoicesNeeded(): Promise<boolean> {
   return false;

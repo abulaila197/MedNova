@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/AppText';
 import type { useInfo } from '@/features/info/ui';
+import { useSession } from '@/games/shell/session';
+import { openAdTestSuite } from '@/lib/ads';
 import { checkNow, runningLabel, setUpdatesFirst, useUpdates } from '@/lib/updates';
 import { u } from '@/theme/scale';
 import { F } from '@/theme/tokens';
@@ -27,6 +29,13 @@ export function Switches({ c }: { c: ReturnType<typeof useInfo> }) {
       setUpd((e as { message?: string })?.message ?? 'Could not check');
     }
   };
+  const [adNote, setAdNote] = useState<string | null>(null);
+  const adTest = async () => {
+    const uid = useSession.getState().userId;
+    if (!uid) return setAdNote('Sign in first.');
+    setAdNote('Opening…');
+    setAdNote((await openAdTestSuite(uid)) || null);
+  };
   return (
     <View style={[s.box, { backgroundColor: c.surf, borderColor: c.line }]}>
       <Text style={[s.k, { color: c.kick }]}>SWITCHES</Text>
@@ -44,6 +53,13 @@ export function Switches({ c }: { c: ReturnType<typeof useInfo> }) {
         <Text style={[s.sub, { color: c.mute, flex: 1 }]}>{upd ?? runningLabel()}</Text>
         <Pressable onPress={check} hitSlop={u(6)} style={[s.btn, { borderColor: c.line }]} accessibilityRole="button">
           <Text style={[s.name, { color: c.fg }]}>Check now</Text>
+        </Pressable>
+      </View>
+      {/* Yazan 2026-12-14: LevelPlay's own test screen, to see why ads say "no fill". */}
+      <View style={s.row}>
+        <Text style={[s.sub, { color: c.mute, flex: 1 }]}>{adNote ?? 'Ad networks on this phone + test ads. Tap it right after opening the app.'}</Text>
+        <Pressable onPress={adTest} hitSlop={u(6)} style={[s.btn, { borderColor: c.line }]} accessibilityRole="button">
+          <Text style={[s.name, { color: c.fg }]}>Ad test</Text>
         </Pressable>
       </View>
     </View>
