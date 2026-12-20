@@ -8,7 +8,7 @@ import { useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-conte
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
 import { Text } from '@/components/AppText';
-import { loadFonts } from '@/features/loading/fonts';
+import { loadFonts } from '@/lib/gameFonts';
 import { sfx } from '@/lib/sound';
 import { useSidewaysFrame } from '@/state/sideways';
 import { F } from '@/theme/tokens';
@@ -159,7 +159,7 @@ export function Play({ play, onFinish, onQuit }: PlayProps) {
   const tilt = useRef<TiltState>(freshTilt());
   const hold = useRef<number | null>(null);
 
-  // The word face comes with the loading page; load it here too for a resumed game.
+  // The game loads its own word face (the Games list starts it early on the tap).
   useEffect(() => {
     void loadFonts([WORD_FONT]).catch(() => {});
   }, []);

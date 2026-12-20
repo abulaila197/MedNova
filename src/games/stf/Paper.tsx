@@ -10,7 +10,7 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { Text } from '@/components/AppText';
 import { PlayerFace } from '@/features/style/Frame';
-import { loadFonts } from '@/features/loading/fonts';
+import { loadFonts } from '@/lib/gameFonts';
 import { tapped } from '@/lib/sound';
 import { u } from '@/theme/scale';
 import { F } from '@/theme/tokens';
@@ -45,7 +45,7 @@ export const C = {
 
 /** The desk: the app's navy, a deep blue fall to the bottom. */
 export function StfSky() {
-  // The fonts come with the loading page; load them here too for a resumed game.
+  // The game loads its own fonts (the Games list starts them early on the tap).
   useEffect(() => {
     void loadFonts([SERIF, SERIF_BOLD, PEN]).catch(() => {});
   }, []);

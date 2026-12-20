@@ -8,7 +8,8 @@ import { Text } from '@/components/AppText';
 import { Fade } from '@/components/Fade';
 import { Sheet } from '@/components/Sheet';
 import { type Game } from '@/data/games';
-import { useLoading } from '@/features/loading/store';
+import { warmGameFonts } from '@/lib/gameFonts';
+import { navTo } from '@/lib/nav';
 import { sfx } from '@/lib/sound';
 import { useTheme } from '@/state/app';
 import { u } from '@/theme/scale';
@@ -27,17 +28,14 @@ const alpha = (hex: string, a: number) => hex + Math.round(a * 255).toString(16)
 
 const useInfo = create<{ j: number | null }>(() => ({ j: null }));
 
-/** Tap a tile: the game's loading page, its bar starting from the tile. */
-function useOpen(g: Game, j: number) {
-  const box = useRef<View>(null);
-  const go = () => {
-    void sfx('tap');
-    useGamesFocus.setState((st) => ({ j, n: st.n + 1 }));
-    const b = box.current;
-    if (!b) return useLoading.getState().start(g.key, 0);
-    b.measureInWindow((_x, top, _w, h) => useLoading.getState().start(g.key, top + h / 2));
-  };
-  return { box, go };
+/**
+ * Opening a game (Yazan 2026-12-20): straight to its mode page, no loading page. The few games with their own fonts
+ * start loading them on the tap; the Games list remembers the game so "Back to games" returns to its row.
+ */
+export function openGame(key: string, j: number) {
+  useGamesFocus.setState((st) => ({ j, n: st.n + 1 }));
+  warmGameFonts(key);
+  navTo(`/play/${key}`);
 }
 
 function Ask({ j }: { j: number }) {
@@ -82,7 +80,10 @@ function Tags({ game, inline }: { game: string; inline?: boolean }) {
 /** One game (Yazan 2026-12-20, the Nova Rivals Games page look): a real screen from the game, its name on one line and the ?. */
 export function Tile({ g, j }: { g: Game; j: number }) {
   const t = useTheme();
-  const { box, go } = useOpen(g, j);
+  const go = () => {
+    void sfx('tap');
+    openGame(g.key, j);
+  };
   const [down, setDown] = useState(false);
   // The name stays on one line at the largest size that fits (Yazan 2026-12-20): sized from the room beside the ?
   // and the name's length, so it also holds on the web, where adjustsFontSizeToFit does nothing.
@@ -90,7 +91,7 @@ export function Tile({ g, j }: { g: Game; j: number }) {
   const chars = `${g.lead ? `${g.lead} ` : ''}${g.em}`.length;
   const size = room ? Math.min(NAME_MAX, room / (chars * NAME_EM)) : NAME_MAX;
   return (
-    <Pressable ref={box} onPress={go} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)} accessibilityRole="button" accessibilityLabel={tr('Play {lead} {em}', { lead: g.lead, em: g.em })}
+    <Pressable onPress={go} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)} accessibilityRole="button" accessibilityLabel={tr('Play {lead} {em}', { lead: g.lead, em: g.em })}
       style={[s.tile, { backgroundColor: t.panel, borderColor: down ? t.accent : t.panelLine, transform: [{ scale: down ? 0.98 : 1 }] }]}>
       <View style={s.shot}>
         <Image source={SHOT[g.key]} style={s.fill} contentFit="cover" transition={0} cachePolicy="memory-disk" accessible={false} />
@@ -164,8 +165,7 @@ export function GameInfoSheet() {
           <Pressable
             onPress={() => {
               close();
-              useGamesFocus.setState((st) => ({ j: j!, n: st.n + 1 }));
-              useLoading.getState().start(g.key, 0);
+              openGame(g.key, j!);
             }}
             accessibilityRole="button"
             style={s.playTap}>

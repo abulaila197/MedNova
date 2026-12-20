@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewS
 import { Text } from '@/components/AppText';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { loadFonts } from '@/features/loading/fonts';
+import { loadFonts } from '@/lib/gameFonts';
 import { u } from '@/theme/scale';
 
 import { useClock, type Clock } from '../engine/useTicker';

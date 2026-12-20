@@ -9,7 +9,7 @@ import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { Text } from '@/components/AppText';
-import { loadFonts } from '@/features/loading/fonts';
+import { loadFonts } from '@/lib/gameFonts';
 import { tapped } from '@/lib/sound';
 import { u } from '@/theme/scale';
 import { F } from '@/theme/tokens';
@@ -38,7 +38,7 @@ export const C = {
 
 /** The table: the app's navy, a little lighter in the middle where the boxes sit. */
 export function FokSky() {
-  // The serif comes with the loading page; load it here too for a resumed game.
+  // The game loads its own serif (the Games list starts it early on the tap).
   useEffect(() => {
     void loadFonts([SERIF]).catch(() => {});
   }, []);

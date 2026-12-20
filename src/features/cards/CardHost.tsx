@@ -5,7 +5,6 @@ import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
 import { Text } from '@/components/AppText';
-import { useLoading } from '@/features/loading/store';
 import { defaultKV } from '@/games/engine/storage';
 import { useSession } from '@/games/shell/session';
 import { useBack } from '@/lib/useBack';
@@ -24,7 +23,7 @@ const kv = defaultKV();
 const seenKey = (uid: string) => `cards:seen:${uid}`;
 const CHECK_MS = 30_000; // asks the server at most this often while moving between pages
 
-/** Not on the way into a game: its loading page, the game itself, or sign-in. */
+/** Not inside a game or sign-in. */
 const quiet = (path: string) => path.startsWith('/play') || path.startsWith('/auth');
 
 /**
@@ -35,7 +34,6 @@ export function CardHost() {
   const t = useTheme();
   const path = usePathname();
   const uid = useSession((s) => s.userId);
-  const loading = useLoading((s) => !!s.run || s.busy);
   const found = useHunt((s) => s.status?.found);
   const [held, setHeld] = useState<{ uid: string | null; keys: string[] }>({ uid: null, keys: [] });
   const queue = held.uid === uid ? held.keys : []; // a new account starts with an empty queue
@@ -67,7 +65,7 @@ export function CardHost() {
 
   const key = queue[0];
   const card = DECK.find((c) => c.key === key);
-  const show = useTurn('card', !!card && !!uid && !loading && !quiet(path));
+  const show = useTurn('card', !!card && !!uid && !quiet(path));
   const done = async () => {
     if (!uid || !key) return;
     const seen = (await kv.get<string[]>(seenKey(uid)).catch(() => null)) ?? [];

@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Text } from '@/components/AppText';
 
-import { loadFonts } from '@/features/loading/fonts';
+import { loadFonts } from '@/lib/gameFonts';
 import { tapped } from '@/lib/sound';
 import { u } from '@/theme/scale';
 import { F } from '@/theme/tokens';

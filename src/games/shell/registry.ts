@@ -4,7 +4,7 @@ import type { GameDef } from './types';
 /*
  * Games that run on the shared engine. Each game's definition pulls in its whole question bank
  * (about 3 MB of data across the ten), so a game is only loaded the first time it is asked for,
- * not when the app starts. (The loading page asks for it early, while its bar runs.)
+ * not when the app starts: when its mode page opens.
  */
 /* eslint-disable @typescript-eslint/no-require-imports */
 const LOAD: Record<string, () => GameDef> = {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/AppText';
 
 import { Back } from '@/components/Back';
@@ -9,7 +9,6 @@ import { FeatherArt } from '@/components/FeatherArt';
 import { GAMES } from '@/data/games';
 import { GAME_MODES } from '@/features/challenges/ChallengeSheets';
 import { navTo } from '@/lib/nav';
-import { LOAD } from '@/features/loading/configs';
 import { useTheme } from '@/state/app';
 import { IS_COLUMN, u } from '@/theme/scale';
 import { F } from '@/theme/tokens';
@@ -17,13 +16,10 @@ import { tapped } from '@/lib/sound';
 
 import type { Mode } from '../engine/types';
 import type { GameDef } from './types';
+import { BACKDROP } from './backdrops';
 import { useLanding } from './useShellPages';
 import { Body, Btn, GameScreen, Ghost, HELPER, Kick, Title } from './ui';
 import { isAr, tr } from '@/i18n';
-
-/** The mode's colour, faint, for its card border (Yazan 2026-11-22: the full colour was too loud). */
-const BORDER_ALPHA = 0.45;
-const soft = (hex: string) => hex + Math.round(BORDER_ALPHA * 255).toString(16).padStart(2, '0');
 
 export const MODE_NAME: Record<Mode, string> = { solo: tr('Solo'), offline: tr('Pass the phone'), bots: tr('Vs rivals'), online: tr('Online Multiplayer') };
 
@@ -44,7 +40,7 @@ export function ModeLanding({ def }: { def: GameDef }) {
   const { open, setOpen, resume, go, resumePlay, resumeLabel, note } = useLanding(def);
   const [ask, setAsk] = useState<Mode | null>(null);
 
-  const art = LOAD[def.key];
+  const art = BACKDROP[def.key];
   const challenge = GAME_MODES.some((x) => x.key === def.key);
   const how = def.modes.find((m) => m.mode === open);
   const saved = ask ? resume[ask] : undefined;
@@ -53,7 +49,7 @@ export function ModeLanding({ def }: { def: GameDef }) {
   return (
     <GameScreen
       top={
-        // The game's loading-page art as a quiet backdrop behind the title (Yazan 2026-10-14), dissolving into the page.
+        // The game's art as a quiet backdrop behind the title (Yazan 2026-10-14), dissolving into the page.
         art ? (
           <FeatherArt
             source={art.photo}

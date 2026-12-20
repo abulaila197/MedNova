@@ -88,8 +88,8 @@ function hasArabic(children: unknown): boolean {
   if (typeof children === 'string') return AR_LETTERS.test(children);
   return Array.isArray(children) && children.some((c) => typeof c === 'string' && AR_LETTERS.test(c));
 }
-// Fonts that already have Arabic letters (the loading pages' own fonts) are kept as they are.
-const AR_OWN = /^(Lalezar|Changa|Marhey|ArefRuqaa|Amiri|Rakkas|ReemKufi|Alexandria|IBMPlexSansArabic)_/;
+// Fonts that already have Arabic letters are kept as they are.
+const AR_OWN = /^(Alexandria|IBMPlexSansArabic)_/;
 // A word inside a text (the cyan word of a game name) has no size of its own: it draws at its parent's size, so it
 // must also take the Arabic font for that size, or it gets the small-text font beside a heading font (Yazan
 // 2026-11-22, Games page names). Each text passes its size down to the texts inside it.

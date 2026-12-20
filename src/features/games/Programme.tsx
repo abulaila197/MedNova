@@ -26,7 +26,7 @@ export function Programme() {
   return TABLET ? <TabletProgramme /> : <ListProgramme />;
 }
 
-/** The one Games page on a phone (Yazan 2026-11-12): every game in a still list, each box opens its loading page. */
+/** The one Games page on a phone (Yazan 2026-11-12): every game in a still list, each tile opens its mode page. */
 function ListProgramme() {
   const [headH, setHeadH] = useState(0);
   return (
