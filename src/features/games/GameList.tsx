@@ -193,14 +193,14 @@ const s = StyleSheet.create({
   tile: { borderWidth: 1.5, borderRadius: u(11), padding: u(4), paddingTop: u(14.5) },
   shot: { aspectRatio: 540 / 481, borderRadius: u(7), overflow: 'hidden', backgroundColor: '#0b1331' },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: u(4), paddingTop: u(5), paddingBottom: u(1), paddingHorizontal: u(2) },
-  name: { flex: 1, fontFamily: F.display },
+  name: { flex: 1, fontFamily: F.display, textAlign: 'center' },
   // Tags side by side on the top edge, leaving the end corner for the ?.
-  tagRow: { position: 'absolute', top: -1.5, start: u(6), end: u(6) + TAG_H + u(4), flexDirection: 'row', gap: u(3), overflow: 'hidden' },
+  tagRow: { position: 'absolute', top: -1.5, start: u(6), end: u(6) + TAG_H + u(3), flexDirection: 'row', gap: u(3), overflow: 'hidden' },
   tag: { flexShrink: 1, height: TAG_H, justifyContent: 'center', borderRadius: u(4), paddingHorizontal: u(4) },
   sheetTags: { flexDirection: 'row', gap: u(6) },
   tagT: { fontFamily: F.bodyBold, fontSize: u(5.4), lineHeight: u(7), letterSpacing: u(0.2), textTransform: 'uppercase', color: '#ffffff', textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 1.5 },
-  // The ? hangs on the top edge at the end corner, the same height as the tags.
-  ask: { position: 'absolute', top: -1.5, end: u(6), width: TAG_H + u(4), height: TAG_H, borderRadius: u(4), borderWidth: 1, backgroundColor: 'rgba(8,16,41,0.9)', alignItems: 'center', justifyContent: 'center' },
+  // The ? hangs on the top edge at the end corner: a circle no taller than the tags (Yazan 2026-12-21).
+  ask: { position: 'absolute', top: -1.5, end: u(6), width: TAG_H, height: TAG_H, borderRadius: TAG_H / 2, borderWidth: 1, backgroundColor: 'rgba(8,16,41,0.9)', alignItems: 'center', justifyContent: 'center' },
   askT: { fontFamily: F.display, fontSize: u(7), lineHeight: u(9) },
   body: { gap: u(8), paddingTop: u(2) },
   sheetT: { fontFamily: F.display, fontSize: u(21), lineHeight: u(25) },
