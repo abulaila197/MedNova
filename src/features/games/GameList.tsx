@@ -186,12 +186,12 @@ const s = StyleSheet.create({
   grid: { gap: u(13) },
   row: { flexDirection: 'row', gap: u(8) },
   cell: { flex: 1, minWidth: 0 },
-  // Room above for the tags hanging on the top edge.
-  tile: { borderWidth: 1.5, borderRadius: u(11), padding: u(4), paddingTop: u(8) },
+  // Room on top for the tags, which sit flush with the box's top edge (Yazan 2026-12-20), above the picture.
+  tile: { borderWidth: 1.5, borderRadius: u(11), padding: u(4), paddingTop: u(14.5) },
   shot: { aspectRatio: 540 / 481, borderRadius: u(7), overflow: 'hidden', backgroundColor: '#0b1331' },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: u(4), paddingTop: u(5), paddingBottom: u(1), paddingHorizontal: u(2) },
   name: { flex: 1, fontFamily: F.display },
-  tag: { position: 'absolute', top: -u(5.5), maxWidth: '48%', borderRadius: u(4), paddingVertical: u(1.6), paddingHorizontal: u(4) },
+  tag: { position: 'absolute', top: -1.5, maxWidth: '48%', borderRadius: u(4), paddingVertical: u(1.6), paddingHorizontal: u(4) },
   tagStart: { start: u(6) },
   tagInline: { position: 'relative', top: 0, maxWidth: undefined },
   sheetTags: { flexDirection: 'row', gap: u(6) },
