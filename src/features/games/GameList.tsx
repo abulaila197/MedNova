@@ -21,8 +21,10 @@ import { SHOT } from './shots';
 import { isAr, tr } from '@/i18n';
 
 /** The biggest a game's name gets on its tile, and roughly how wide a letter is for its size. */
-const NAME_MAX = u(11);
+const NAME_MAX = u(14);
 const NAME_EM = isAr ? 0.5 : 0.55;
+/** Height of a tag and of the ? on the tile's top edge. */
+const TAG_H = u(10.2);
 
 const alpha = (hex: string, a: number) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
 
@@ -57,23 +59,24 @@ function Ask({ j }: { j: number }) {
 }
 
 /**
- * The game's two tags hung on the tile's top edge like price tags, one at each corner (Yazan 2026-12-20): filled in
- * the tag's own colour, white words, one line each. Tap one for what it means.
+ * The game's two tags hung on the tile's top edge like price tags, side by side from the start corner (Yazan
+ * 2026-12-21; the ? hangs at the other corner, the same height): filled in the tag's own colour, white words, one
+ * line each. Tap one for what it means.
  */
 function Tags({ game, inline }: { game: string; inline?: boolean }) {
   const tag = tagOf(game);
   const know = knowOf(game);
-  const one = (look: { label: string; color: string } | null, open: () => void, side: object) =>
+  const one = (look: { label: string; color: string } | null, open: () => void) =>
     look ? (
-      <Pressable onPress={open} hitSlop={u(6)} style={[s.tag, inline ? s.tagInline : side, { backgroundColor: look.color }]} accessibilityRole="button" accessibilityLabel={tr('{label}: what this means', { label: look.label })}>
+      <Pressable onPress={open} hitSlop={u(4)} style={[s.tag, { backgroundColor: look.color }]} accessibilityRole="button" accessibilityLabel={tr('{label}: what this means', { label: look.label })}>
         <Text style={s.tagT} numberOfLines={1}>{look.label}</Text>
       </Pressable>
     ) : null;
   return (
-    <>
-      {one(tag, () => openTagSheet(game), s.tagStart)}
-      {one(know, () => openKnowSheet(game), s.tagEnd)}
-    </>
+    <View style={inline ? s.sheetTags : s.tagRow}>
+      {one(tag, () => openTagSheet(game))}
+      {one(know, () => openKnowSheet(game))}
+    </View>
   );
 }
 
@@ -85,8 +88,8 @@ export function Tile({ g, j }: { g: Game; j: number }) {
     openGame(g.key, j);
   };
   const [down, setDown] = useState(false);
-  // The name stays on one line at the largest size that fits (Yazan 2026-12-20): sized from the room beside the ?
-  // and the name's length. Not adjustsFontSizeToFit: with a lineHeight it can draw blank on Android, and it measures twice.
+  // The name stays on one line at the largest size that fits (Yazan 2026-12-20, bigger 2026-12-21 with the whole
+  // width now that the ? hangs on the top edge): sized from the room and the name's length. Not adjustsFontSizeToFit: with a lineHeight it can draw blank on Android, and it measures twice.
   const [room, setRoom] = useState(0);
   const chars = `${g.lead ? `${g.lead} ` : ''}${g.em}`.length;
   const size = room ? Math.min(NAME_MAX, room / (chars * NAME_EM)) : NAME_MAX;
@@ -101,9 +104,9 @@ export function Tile({ g, j }: { g: Game; j: number }) {
           {g.lead ? `${g.lead} ` : ''}
           <Text style={{ color: t.accent, fontFamily: F.displayItalic }}>{g.em}</Text>
         </Text>
-        <Ask j={j} />
       </View>
       <Tags game={g.key} />
+      <Ask j={j} />
     </Pressable>
   );
 }
@@ -191,14 +194,14 @@ const s = StyleSheet.create({
   shot: { aspectRatio: 540 / 481, borderRadius: u(7), overflow: 'hidden', backgroundColor: '#0b1331' },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: u(4), paddingTop: u(5), paddingBottom: u(1), paddingHorizontal: u(2) },
   name: { flex: 1, fontFamily: F.display },
-  tag: { position: 'absolute', top: -1.5, maxWidth: '48%', borderRadius: u(4), paddingVertical: u(1.6), paddingHorizontal: u(4) },
-  tagStart: { start: u(6) },
-  tagInline: { position: 'relative', top: 0, maxWidth: undefined },
+  // Tags side by side on the top edge, leaving the end corner for the ?.
+  tagRow: { position: 'absolute', top: -1.5, start: u(6), end: u(6) + TAG_H + u(4), flexDirection: 'row', gap: u(3), overflow: 'hidden' },
+  tag: { flexShrink: 1, height: TAG_H, justifyContent: 'center', borderRadius: u(4), paddingHorizontal: u(4) },
   sheetTags: { flexDirection: 'row', gap: u(6) },
-  tagEnd: { end: u(6) },
   tagT: { fontFamily: F.bodyBold, fontSize: u(5.4), lineHeight: u(7), letterSpacing: u(0.2), textTransform: 'uppercase', color: '#ffffff', textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 1.5 },
-  ask: { width: u(15), height: u(15), borderRadius: u(7.5), borderWidth: 1, backgroundColor: 'rgba(8,16,41,0.75)', alignItems: 'center', justifyContent: 'center' },
-  askT: { fontFamily: F.display, fontSize: u(9), lineHeight: u(11) },
+  // The ? hangs on the top edge at the end corner, the same height as the tags.
+  ask: { position: 'absolute', top: -1.5, end: u(6), width: TAG_H + u(4), height: TAG_H, borderRadius: u(4), borderWidth: 1, backgroundColor: 'rgba(8,16,41,0.9)', alignItems: 'center', justifyContent: 'center' },
+  askT: { fontFamily: F.display, fontSize: u(7), lineHeight: u(9) },
   body: { gap: u(8), paddingTop: u(2) },
   sheetT: { fontFamily: F.display, fontSize: u(21), lineHeight: u(25) },
   p: { fontFamily: F.body, fontSize: u(12), lineHeight: u(17) },
