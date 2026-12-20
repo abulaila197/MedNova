@@ -80,11 +80,12 @@ const KNOW: Record<string, Knowledge> = {
   'nova-crossword': 'mixed',
   'tilt-and-tell': 'mixed',
 };
+// By choice and All years in deeper shades (Yazan 2026-12-20) so white words read on the filled tags.
 const KNOW_LOOK: Record<Knowledge, { label: string; color: string; text: string }> = {
   clinical: { label: tr('Clinical|tag'), color: '#60a5fa', text: tr('The clinical years: diseases, patients and treatment, on the wards and in the clinic.') },
   basic: { label: tr('Preclinical|tag'), color: '#a78bfa', text: tr('The preclinical years: anatomy, physiology, biochemistry and the other first-year subjects.') },
-  choice: { label: tr('By choice'), color: '#bef264', text: tr('You pick in the setup: preclinical years, clinical years or all years.') },
-  mixed: { label: tr('All years'), color: '#22d3ee', text: tr('All years: preclinical and clinical subjects in one game.') },
+  choice: { label: tr('By choice'), color: '#5b8c12', text: tr('You pick in the setup: preclinical years, clinical years or all years.') },
+  mixed: { label: tr('All years'), color: '#0e8aa8', text: tr('All years: preclinical and clinical subjects in one game.') },
 };
 const KNOW_ORDER: Knowledge[] = ['clinical', 'basic', 'choice', 'mixed'];
 /** A game's knowledge tag label and colour. */
