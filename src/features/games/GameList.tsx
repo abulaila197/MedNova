@@ -86,7 +86,7 @@ export function Tile({ g, j }: { g: Game; j: number }) {
   };
   const [down, setDown] = useState(false);
   // The name stays on one line at the largest size that fits (Yazan 2026-12-20): sized from the room beside the ?
-  // and the name's length, so it also holds on the web, where adjustsFontSizeToFit does nothing.
+  // and the name's length. Not adjustsFontSizeToFit: with a lineHeight it can draw blank on Android, and it measures twice.
   const [room, setRoom] = useState(0);
   const chars = `${g.lead ? `${g.lead} ` : ''}${g.em}`.length;
   const size = room ? Math.min(NAME_MAX, room / (chars * NAME_EM)) : NAME_MAX;
@@ -97,7 +97,7 @@ export function Tile({ g, j }: { g: Game; j: number }) {
         <Image source={SHOT[g.key]} style={s.fill} contentFit="cover" transition={0} cachePolicy="memory-disk" accessible={false} />
       </View>
       <View style={s.nameRow}>
-        <Text onLayout={(e) => setRoom(e.nativeEvent.layout.width)} style={[s.name, { color: t.white, fontSize: size, lineHeight: size * 1.3 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+        <Text onLayout={(e) => setRoom(e.nativeEvent.layout.width)} style={[s.name, { color: t.white, fontSize: size, lineHeight: size * 1.3 }]} numberOfLines={1}>
           {g.lead ? `${g.lead} ` : ''}
           <Text style={{ color: t.accent, fontFamily: F.displayItalic }}>{g.em}</Text>
         </Text>

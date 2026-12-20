@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Text } from '@/components/AppText';
 
 import { Back } from '@/components/Back';
@@ -29,23 +30,25 @@ const ON_CYAN = '#0b0b26';
 /** Challenge a friend keeps the outlined cyan of the in-game helper buttons (option A). */
 const OUTLINE = HELPER.cyan;
 
+type ModeInfo = GameDef['modes'][number];
+/** A saved game's pop-up: its mode, and Continue or New game. */
+type Saved = { mode: Mode; label: string; resume: () => void; fresh: () => void };
+
 /**
  * The mode page (Yazan 2026-12-20, like the Nova Rivals home buttons): the game's title over its art, then one big cyan
  * button per way to play with only its name and the ?. The ? opens How to play in a pop-up; a saved game asks
  * Continue or New game in a pop-up.
+ * The title and art come from the light Games data and draw at once; `def` (the game with its question bank) may come
+ * a frame later, and the buttons fade in then.
  */
-export function ModeLanding({ def }: { def: GameDef }) {
+export function ModeLanding({ gameKey, def }: { gameKey: string; def: GameDef | null }) {
   const t = useTheme();
-  const g = GAMES.find((x) => x.key === def.key)!;
-  const { open, setOpen, resume, go, resumePlay, resumeLabel, note } = useLanding(def);
-  const [ask, setAsk] = useState<Mode | null>(null);
-
-  const art = BACKDROP[def.key];
-  const challenge = GAME_MODES.some((x) => x.key === def.key);
-  const how = def.modes.find((m) => m.mode === open);
-  const saved = ask ? resume[ask] : undefined;
-  // A guest's free plays are the same for every mode, so they show once under the title.
-  const free = note(def.modes[0]?.mode ?? 'solo');
+  const g = GAMES.find((x) => x.key === gameKey)!;
+  const [how, setHow] = useState<ModeInfo | null>(null);
+  const [saved, setSaved] = useState<Saved | null>(null);
+  // Fade the buttons in only when they arrive after the page is already up.
+  const [late] = useState(!def);
+  const art = BACKDROP[gameKey];
   return (
     <GameScreen
       top={
@@ -63,7 +66,7 @@ export function ModeLanding({ def }: { def: GameDef }) {
       }
       layer={
         <>
-          <Sheet open={!!how} onClose={() => setOpen(null)}>
+          <Sheet open={!!how} onClose={() => setHow(null)}>
             {how ? (
               <View style={{ gap: u(8) }}>
                 <Text style={[s.sheetT, { color: t.white }]}>{MODE_NAME[how.mode]}</Text>
@@ -71,13 +74,13 @@ export function ModeLanding({ def }: { def: GameDef }) {
               </View>
             ) : null}
           </Sheet>
-          <Sheet open={!!saved} onClose={() => setAsk(null)}>
-            {saved && ask ? (
+          <Sheet open={!!saved} onClose={() => setSaved(null)}>
+            {saved ? (
               <View style={{ gap: u(10) }}>
-                <Text style={[s.sheetT, { color: t.white }]}>{MODE_NAME[ask]}</Text>
+                <Text style={[s.sheetT, { color: t.white }]}>{MODE_NAME[saved.mode]}</Text>
                 <Body>{tr('You have a saved game.')}</Body>
-                <Btn label={resumeLabel(saved)} onPress={() => { setAsk(null); resumePlay(saved); }} />
-                <Ghost label={tr('New game')} onPress={() => { setAsk(null); go(ask); }} />
+                <Btn label={saved.label} onPress={() => { setSaved(null); saved.resume(); }} />
+                <Ghost label={tr('New game')} onPress={() => { setSaved(null); saved.fresh(); }} />
               </View>
             ) : null}
           </Sheet>
@@ -88,30 +91,51 @@ export function ModeLanding({ def }: { def: GameDef }) {
         <Kick>{tr('Choose how to play')}</Kick>
         <Title lead={g.lead} em={g.em} />
         <Body>{g.desc}</Body>
-        {free ? (
-          <View style={[s.free, { borderColor: t.panelLine }]}>
-            <Text style={[s.freeT, { color: t.mute }]} numberOfLines={1}>{free}</Text>
-          </View>
-        ) : null}
       </View>
-      <View style={s.list}>
-        {def.modes.map((m) => (
-          <Pressable key={m.mode} onPress={tapped(() => (resume[m.mode] ? setAsk(m.mode) : go(m.mode)))} accessibilityRole="button" accessibilityLabel={MODE_NAME[m.mode]} style={({ pressed }) => [s.btn, pressed && s.pressed]}>
-            <LinearGradient colors={CYAN} start={{ x: 0, y: 0.4 }} end={{ x: 1, y: 0.6 }} style={s.fillBtn}>
-              <Text style={[s.btnT, { color: ON_CYAN }]} numberOfLines={1}>{MODE_NAME[m.mode]}</Text>
-            </LinearGradient>
-            <Pressable onPress={tapped(() => setOpen(m.mode))} hitSlop={u(10)} style={[s.q, { borderColor: 'rgba(11,11,38,0.45)' }]} accessibilityRole="button" accessibilityLabel={tr('How to play')}>
-              <Text style={[s.qT, { color: ON_CYAN }]}>?</Text>
-            </Pressable>
-          </Pressable>
-        ))}
-        {challenge ? (
-          <Pressable onPress={tapped(() => navTo('/friends'))} accessibilityRole="button" accessibilityLabel={tr('Challenge a friend')} style={({ pressed }) => [s.btn, s.outline, { backgroundColor: OUTLINE.bg, borderColor: OUTLINE.line }, pressed && s.pressed]}>
-            <Text style={[s.btnT, { color: OUTLINE.fg }]} numberOfLines={1}>{tr('Challenge a friend')}</Text>
-          </Pressable>
-        ) : null}
-      </View>
+      {def ? (
+        <Animated.View entering={late ? FadeIn.duration(160) : undefined}>
+          <Modes def={def} onHow={setHow} onSaved={setSaved} />
+        </Animated.View>
+      ) : null}
     </GameScreen>
+  );
+}
+
+/** The guest's free plays and the mode buttons: everything that needs the game itself. */
+function Modes({ def, onHow, onSaved }: { def: GameDef; onHow: (m: ModeInfo) => void; onSaved: (x: Saved) => void }) {
+  const t = useTheme();
+  const { resume, go, resumePlay, resumeLabel, note } = useLanding(def);
+  const challenge = GAME_MODES.some((x) => x.key === def.key);
+  // A guest's free plays are the same for every mode, so they show once, above the buttons.
+  const free = note(def.modes[0]?.mode ?? 'solo');
+  const pick = (mode: Mode) => {
+    const bm = resume[mode];
+    if (!bm) return go(mode);
+    onSaved({ mode, label: resumeLabel(bm), resume: () => resumePlay(bm), fresh: () => go(mode) });
+  };
+  return (
+    <View style={s.list}>
+      {free ? (
+        <View style={[s.free, { borderColor: t.panelLine }]}>
+          <Text style={[s.freeT, { color: t.mute }]} numberOfLines={1}>{free}</Text>
+        </View>
+      ) : null}
+      {def.modes.map((m) => (
+        <Pressable key={m.mode} onPress={tapped(() => pick(m.mode))} accessibilityRole="button" accessibilityLabel={MODE_NAME[m.mode]} style={({ pressed }) => [s.btn, pressed && s.pressed]}>
+          <LinearGradient colors={CYAN} start={{ x: 0, y: 0.4 }} end={{ x: 1, y: 0.6 }} style={s.fillBtn}>
+            <Text style={[s.btnT, { color: ON_CYAN }]} numberOfLines={1}>{MODE_NAME[m.mode]}</Text>
+          </LinearGradient>
+          <Pressable onPress={tapped(() => onHow(m))} hitSlop={u(10)} style={[s.q, { borderColor: 'rgba(11,11,38,0.45)' }]} accessibilityRole="button" accessibilityLabel={tr('How to play')}>
+            <Text style={[s.qT, { color: ON_CYAN }]}>?</Text>
+          </Pressable>
+        </Pressable>
+      ))}
+      {challenge ? (
+        <Pressable onPress={tapped(() => navTo('/friends'))} accessibilityRole="button" accessibilityLabel={tr('Challenge a friend')} style={({ pressed }) => [s.btn, s.outline, { backgroundColor: OUTLINE.bg, borderColor: OUTLINE.line }, pressed && s.pressed]}>
+          <Text style={[s.btnT, { color: OUTLINE.fg }]} numberOfLines={1}>{tr('Challenge a friend')}</Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -146,7 +170,7 @@ const s = StyleSheet.create({
   sheetT: { fontFamily: F.display, fontSize: u(20), lineHeight: u(24) },
   // The art fills the whole page behind the buttons (Yazan 2026-11-22), fading only at the very bottom.
   art: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
-  free: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: 999, paddingVertical: u(2), paddingHorizontal: u(8), marginTop: u(2) },
+  free: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: 999, paddingVertical: u(2), paddingHorizontal: u(8), marginTop: -u(6) },
   freeT: { fontFamily: F.bodySemi, fontSize: u(9) },
   step: { flexDirection: 'row', gap: u(8) },
   num: { fontFamily: F.mono, fontSize: u(10), lineHeight: u(17), width: u(10) },
