@@ -45,7 +45,7 @@ const LOOK: Record<GameKind, { label: string; color: string; text: string }> = {
     text: tr('Learning first. Every miss goes to Today\'s review on Learn.'),
   },
   both: {
-    label: tr('Play and learn'),
+    label: tr('Play & learn'),
     color: '#f59e0b',
     text: tr('Fun first, medicine along the way. Results link each answer to its dossier.'),
   },
@@ -81,8 +81,8 @@ const KNOW: Record<string, Knowledge> = {
   'tilt-and-tell': 'mixed',
 };
 const KNOW_LOOK: Record<Knowledge, { label: string; color: string; text: string }> = {
-  clinical: { label: tr('Clinical years'), color: '#60a5fa', text: tr('The clinical years: diseases, patients and treatment, on the wards and in the clinic.') },
-  basic: { label: tr('Preclinical years'), color: '#a78bfa', text: tr('The preclinical years: anatomy, physiology, biochemistry and the other first-year subjects.') },
+  clinical: { label: tr('Clinical|tag'), color: '#60a5fa', text: tr('The clinical years: diseases, patients and treatment, on the wards and in the clinic.') },
+  basic: { label: tr('Preclinical|tag'), color: '#a78bfa', text: tr('The preclinical years: anatomy, physiology, biochemistry and the other first-year subjects.') },
   choice: { label: tr('By choice'), color: '#bef264', text: tr('You pick in the setup: preclinical years, clinical years or all years.') },
   mixed: { label: tr('All years'), color: '#22d3ee', text: tr('All years: preclinical and clinical subjects in one game.') },
 };

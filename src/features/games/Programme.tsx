@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/AppText';
 import { Calm } from '@/components/Calm';
@@ -12,16 +12,10 @@ import { useTheme } from '@/state/app';
 import { TABLET, u } from '@/theme/scale';
 import { F } from '@/theme/tokens';
 
-import { LISTED } from './focus';
 import { GameTagSheet } from './GameTag';
-import { GameInfoSheet, GameList, Strip } from './GameList';
+import { GameInfoSheet, GameList, TileGrid } from './GameList';
 import { isAr, tr } from '@/i18n';
 
-
-/** Gap between tablet strips, design px. */
-const ROW_GAP = 8;
-/** The tablet grid never scrolls back to a game, so it needs no strip positions. */
-const noTop = () => {};
 
 /**
  * The Games entrance page, "The programme" (option C, Yazan 2026-11-11): every game as a numbered strip, like a show's
@@ -90,18 +84,10 @@ function TabletProgramme() {
     <Screen tab="games" glow={0} wide symbols>
       <View style={s.fill}>
         <Head end={tr('tap one to play')} />
-        {/* rows of two, each the phone's own strip with its tags and ? (Yazan 2026-11-18); an odd last game sits alone at the start */}
-        <View style={s.tGrid}>
-          {Array.from({ length: Math.ceil(LISTED.length / 2) }, (_, r) => (
-            <View key={r} style={s.tLine}>
-              {[0, 1].map((c) => {
-                const j = r * 2 + c;
-                const g = LISTED[j];
-                return g ? <View key={g.key} style={s.tCell}><Strip g={g} j={j} onTop={noTop} /></View> : <View key={c} style={s.tGap} />;
-              })}
-            </View>
-          ))}
-        </View>
+        {/* the phone's tiles, three to a row (Yazan 2026-12-20) */}
+        <ScrollView style={s.fill} contentContainerStyle={s.tGrid} showsVerticalScrollIndicator={false}>
+          <TileGrid cols={3} />
+        </ScrollView>
         <Side />
       </View>
       <GameTagSheet />
@@ -121,9 +107,6 @@ const s = StyleSheet.create({
   hSplitAr: { fontSize: u(17.8), lineHeight: u(20.5) },
   k: { fontFamily: F.mono, fontSize: u(9), lineHeight: u(12), letterSpacing: u(1.44) },
   h: { fontFamily: F.display, fontSize: u(24), lineHeight: u(26), letterSpacing: u(-0.4) },
-  // tablet (Yazan 2026-11-12): the phone's own strips, two to a row, each one a button
-  tGrid: { gap: u(ROW_GAP), paddingStart: u(16), paddingEnd: u(52), paddingTop: u(6) },
-  tLine: { flexDirection: 'row', gap: u(10) },
-  tGap: { flex: 1 },
-  tCell: { flex: 1, minWidth: 0 },
+  // tablet (Yazan 2026-12-20): the phone's tiles, three to a row, room on the end for the side buttons
+  tGrid: { paddingStart: u(16), paddingEnd: u(52), paddingTop: u(14), paddingBottom: u(30) },
 });

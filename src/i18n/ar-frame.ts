@@ -869,6 +869,11 @@ export const AR_FRAME: Record<string, string> = {
   "All years: preclinical and clinical subjects in one game.": "كل السنين: مواد السنين الأولى والإكلينيكي في لعبة واحدة.",
   "Learning first. Every miss goes to Today's review on Learn.": "التعلّم الأول. كل غلطة بتروح لمراجعة النهارده في صفحة التعلّم.",
   "Play and learn": "العب واتعلّم",
+  // Short tag names on the Games list tiles (Yazan 2026-12-20).
+  "Play & learn": "العب واتعلّم",
+  "Clinical|tag": "إكلينيكي",
+  "You have a saved game.": "عندك لعبة محفوظة.",
+  "Preclinical|tag": "سنين أولى",
   "Fun first, medicine along the way. Results link each answer to its dossier.": "المتعة الأول، والطب على الهامش. النتايج بتوصّل كل إجابة بملفها.",
   "Party time": "وقت الشلة",
   "Group games on one phone with friends. Nothing goes to review.": "ألعاب جماعية على موبايل واحد مع صحابك. مفيش حاجة بتروح للمراجعة.",
