@@ -19,7 +19,7 @@ import type { Mode } from '../engine/types';
 import type { GameDef } from './types';
 import { useLanding } from './useShellPages';
 import { Body, Btn, GameScreen, Ghost, HELPER, Kick, Title } from './ui';
-import { tr } from '@/i18n';
+import { isAr, tr } from '@/i18n';
 
 /** The mode's colour, faint, for its card border (Yazan 2026-11-22: the full colour was too loud). */
 const BORDER_ALPHA = 0.45;
@@ -143,7 +143,8 @@ const s = StyleSheet.create({
   outline: { borderWidth: 1, alignItems: 'center', paddingHorizontal: u(48) },
   pressed: { transform: [{ scale: 0.98 }], opacity: 0.92 },
   // The mode names in the heading face (Yazan 2026-12-20: another font than the body bold).
-  btnT: { fontFamily: F.display, fontSize: u(18), lineHeight: u(22) },
+  // Arabic words run bigger in their face: smaller there (Yazan 2026-12-20).
+  btnT: isAr ? { fontFamily: F.display, fontSize: u(14), lineHeight: u(20) } : { fontFamily: F.display, fontSize: u(18), lineHeight: u(22) },
   q: { position: 'absolute', end: u(12), width: u(26), height: u(26), borderRadius: u(13), borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   qT: { fontFamily: F.display, fontSize: u(14), lineHeight: u(17) },
   sheetT: { fontFamily: F.display, fontSize: u(20), lineHeight: u(24) },

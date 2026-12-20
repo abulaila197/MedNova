@@ -17,7 +17,11 @@ import { F } from '@/theme/tokens';
 import { LISTED, useGamesFocus } from './focus';
 import { knowOf, openKnowSheet, openTagSheet, tagOf } from './GameTag';
 import { SHOT } from './shots';
-import { tr } from '@/i18n';
+import { isAr, tr } from '@/i18n';
+
+/** The biggest a game's name gets on its tile, and roughly how wide a letter is for its size. */
+const NAME_MAX = u(11);
+const NAME_EM = isAr ? 0.5 : 0.55;
 
 const alpha = (hex: string, a: number) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
 
@@ -80,6 +84,11 @@ export function Tile({ g, j }: { g: Game; j: number }) {
   const t = useTheme();
   const { box, go } = useOpen(g, j);
   const [down, setDown] = useState(false);
+  // The name stays on one line at the largest size that fits (Yazan 2026-12-20): sized from the room beside the ?
+  // and the name's length, so it also holds on the web, where adjustsFontSizeToFit does nothing.
+  const [room, setRoom] = useState(0);
+  const chars = `${g.lead ? `${g.lead} ` : ''}${g.em}`.length;
+  const size = room ? Math.min(NAME_MAX, room / (chars * NAME_EM)) : NAME_MAX;
   return (
     <Pressable ref={box} onPress={go} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)} accessibilityRole="button" accessibilityLabel={tr('Play {lead} {em}', { lead: g.lead, em: g.em })}
       style={[s.tile, { backgroundColor: t.panel, borderColor: down ? t.accent : t.panelLine, transform: [{ scale: down ? 0.98 : 1 }] }]}>
@@ -87,7 +96,7 @@ export function Tile({ g, j }: { g: Game; j: number }) {
         <Image source={SHOT[g.key]} style={s.fill} contentFit="cover" transition={0} cachePolicy="memory-disk" accessible={false} />
       </View>
       <View style={s.nameRow}>
-        <Text style={[s.name, { color: t.white }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+        <Text onLayout={(e) => setRoom(e.nativeEvent.layout.width)} style={[s.name, { color: t.white, fontSize: size, lineHeight: size * 1.3 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {g.lead ? `${g.lead} ` : ''}
           <Text style={{ color: t.accent, fontFamily: F.displayItalic }}>{g.em}</Text>
         </Text>
@@ -179,9 +188,9 @@ const s = StyleSheet.create({
   cell: { flex: 1, minWidth: 0 },
   // Room above for the tags hanging on the top edge.
   tile: { borderWidth: 1.5, borderRadius: u(11), padding: u(4), paddingTop: u(8) },
-  shot: { aspectRatio: 540 / 801, borderRadius: u(7), overflow: 'hidden', backgroundColor: '#0b1331' },
+  shot: { aspectRatio: 540 / 481, borderRadius: u(7), overflow: 'hidden', backgroundColor: '#0b1331' },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: u(4), paddingTop: u(5), paddingBottom: u(1), paddingHorizontal: u(2) },
-  name: { flex: 1, fontFamily: F.display, fontSize: u(8), lineHeight: u(11) },
+  name: { flex: 1, fontFamily: F.display },
   tag: { position: 'absolute', top: -u(5.5), maxWidth: '48%', borderRadius: u(4), paddingVertical: u(1.6), paddingHorizontal: u(4) },
   tagStart: { start: u(6) },
   tagInline: { position: 'relative', top: 0, maxWidth: undefined },
